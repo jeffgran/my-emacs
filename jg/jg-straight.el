@@ -41,6 +41,7 @@
   :config
   ;;(setq agent-shell-opencode-default-model-id "fireworks-ai/accounts/fireworks/models/glm-5p2")
   ;;(setq agent-shell-opencode-default-model-id nil)
+  (setq agent-shell-session-restore-verbosity 'first-last)
 
   :bind (
          :map agent-shell-mode-map
