@@ -102,14 +102,15 @@
     )
 
 (use-package jg-agent-comments
-  ;; Inline comments for agent-shell buffers.  Source of truth lives in
-  ;; lisp/jg-agent-comments/, symlinked into straight/repos/jg-agent-comments
-  ;; for straight to build.  The package must load eagerly here (no :after):
+  ;; Inline comments for agent-shell buffers.  Loads directly from
+  ;; lisp/jg-agent-comments/ via load-path — no symlink and no straight
+  ;; recipe.  The package must load eagerly here (no :after):
   ;; jg-keys.el registers jg-agent-comments-mode-map in the emulation alist
   ;; at load time, and jg-straight.el loads first.  The mode attaches to
   ;; agent-shell buffers via the hook below, and to file-visiting buffers
   ;; via the global mode below.
-  :straight (jg-agent-comments :type nil :local-repo "jg-agent-comments")
+  :load-path "lisp/jg-agent-comments"
+  :straight nil
   :config
   (add-hook 'agent-shell-mode-hook #'jg-agent-comments-mode)
   (jg-agent-comments-global-mode 1)
@@ -126,19 +127,20 @@
   ;; window over whatever perspective is current, re-displayed by
   ;; `persp-activated-hook' after perspective switches — instead of living in
   ;; a dedicated "*agent-shell*" perspective like the fork did.
-  ;; Source of truth lives in lisp/jg-project-sidebar/, symlinked into
-  ;; straight/repos/jg-project-sidebar for straight to build.  Entry points
-  ;; (`jg-project-sidebar-toggle' etc.) are bound to "M-a h", "M-{" and
-  ;; "M-}" in jg-navigation-mode.el — straight activates the package
-  ;; (build + autoloads) at startup, so those bindings work before the
-  ;; package body ever loads.
+  ;; Loads from lisp/jg-project-sidebar/ via load-path — no symlink and
+  ;; no straight recipe.  Entry points (`jg-project-sidebar-toggle' etc.)
+  ;; are bound to "M-a h", "M-{" and "M-}" in jg-navigation-mode.el; the
+  ;; package body loads once both dependencies are up: agent-shell (whose
+  ;; entry points the setup below advises) and perspective (required by
+  ;; the package body itself).
   ;; :after agent-shell + setup: the moment agent-shell loads (i.e. before
   ;; the first "M-a s" / "M-a o" executes), `jg-project-sidebar-setup'
   ;; advises agent-shell's entry points so new shells always land in their
   ;; project's perspective — keeping the perspective-scoped C-v
   ;; (helm-buffers-list) complete per project (files + shells + agents).
-  :straight (jg-project-sidebar :type nil :local-repo "jg-project-sidebar")
-  :after agent-shell
+  :load-path "lisp/jg-project-sidebar"
+  :straight nil
+  :after (agent-shell perspective)
   :config
   (jg-project-sidebar-setup)
   )
